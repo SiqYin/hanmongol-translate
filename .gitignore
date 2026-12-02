@@ -1,0 +1,39 @@
+# 依賴
+node_modules/
+
+# 構建產物
+release/
+release-out/
+dist/
+out/
+*.exe
+*.apk
+*.zip
+*.blockmap
+
+# Android 構建快取與正式簽名密鑰（密鑰只存歸檔與 CI Secrets，絕不入庫）
+android/.gradle/
+android/build/
+android/app/build/
+android/keystore/
+*.jks
+
+# 原始數據與臨時清理中間表（體積龐大，見 02_数据管线/原始数据）
+data/raw/
+data/clean/
+
+# 翻譯管線運行緩存（可斷點重跑，不入倉庫）
+data/cache/*.jsonl
+data/cache/*.log
+data/cache/translate_audit.jsonl
+data/*_src.json
+
+# Python / 系統與截圖臨時檔
+__pycache__/
+tools/__pycache__/
+tools/_*.py
+*.pyc
+*.log
+.DS_Store
+Thumbs.db
+docs/screenshots/

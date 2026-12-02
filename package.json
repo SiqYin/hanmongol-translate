@@ -1,0 +1,51 @@
+{
+  "name": "hanmongol-dict",
+  "version": "0.1.0",
+  "private": true,
+  "description": "漢蒙辭典 — 漢語 ⇄ 西里爾蒙文雙向詞典，支援蒙語變格查詢與變格釋義",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "serve": "python tools/serve.py 5200",
+    "dist:win": "electron-builder --win nsis --config.directories.output=release-out",
+    "test:morph": "node tools/test_mn_morph.js",
+    "test:i18n": "node tools/check_i18n.js",
+    "test:ui": "node tools/ui_test.js",
+    "qa": "python tools/qa_check.py"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "puppeteer-core": "^25.16.0"
+  },
+  "build": {
+    "appId": "cn.siqyin.hanmndict",
+    "productName": "漢蒙辭典",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "app/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true
+    },
+    "artifactName": "HanMongolDict-${version}-setup.${ext}"
+  }
+}

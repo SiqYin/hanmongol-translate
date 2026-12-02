@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>漢蒙辭典 Han-Mongolian Dictionary</title>
+  <defs>
+    <clipPath id="rc-hanmn"><circle cx="512" cy="512" r="512"/></clipPath>
+    <linearGradient id="bg-hanmn-circle" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#000000"/>
+      <stop offset="1" stop-color="#3A6DA2"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#rc-hanmn)">
+    <rect x="0" y="0" width="1024" height="1024" fill="url(#bg-hanmn-circle)"/>
+    <g transform="translate(359.83,219.83) scale(1.217391)"><g transform="matrix(.056215 0 0 -.056215 -46.421 866.54)"><path d="m2426.8 15237v-355.78l-1423.1 0.184v-890.53l3202 0.899v-177.89l-3202 1.423v-889.63l3202-1.24v-177.89h-3202v-889.17l3202.1-1.131-0.087-177.04h-3202v-355.26l3735.7-0.516v-177.89h-3202v-889.45h2668.3v-177.89h-2668.3v-889.45h2668.3v-177.89h-3202v-889.45h3202v-177.89h-3202v-889.45l4091.5 2e-4v3557.8h-355.78v-3202l-3379.9-2e-4v177.89h3202v1956.8h-2668.3v177.89h2668.3v889.45h-2668.3v177.89h3202v889.45h-533.67l0.5289 533.74-3203.2-0.596 0.2779 178.78 3202.3-0.841v1957.2l-3201.8 0.546v176.72l1422.7-0.175 0.4209 356.89 533.35-0.575 0.087-355.46h1423.1l2e-4 -2490.5h355.78l0.6852 2846.2h-1423.8v355.78zm1778.9-1956.8h-2846.2v177.89h2846.2zm0-4625.1v-177.89h-2846.2v177.89z" fill="#ffffff"/><path d="m1003.7 11146v-889.45h355.78v889.45z" fill="#ffffff"/><path d="m1003.7 10078v-889.45h355.78v889.45z" fill="#ffffff"/></g></g>
+  </g>
+</svg>
