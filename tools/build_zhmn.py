@@ -37,6 +37,11 @@ EX_PATH = os.path.join(DATA, "cache", "examples_mn.jsonl")
 
 CYR_RE = re.compile(r"[\u0400-\u04FF]")
 HAN_RE = re.compile(r"[\u4e00-\u9fff\u3400-\u4dbf]")
+LATIN_RE = re.compile(r"[A-Za-z\u00c0-\u024f]")
+CLASSIFIER_RE = re.compile(r"(?:тоолох\s+(?:нэгж|нэр|хэлбэр)|тоологч\s*:|\(cl:|\[[a-z]+\d?\])", re.I)
+FORM_GLOSS_RE = re.compile(
+    r"(?:的.{0,14}(?:主|属|与|與|位|宾|賓|从|從|造|工具|共同|联合|聯合|方位|单数|單數|复数|複數|命令|过去|過去|现在|現在|完成|未完成|条件|條件|否定|分词|分詞).{0,6}(?:格|形式|态|態)?|(?:单数|复数|單數|複數)形式|元音和[谐諧]形式|的[缩縮][写寫])"
+)
 
 
 def load_opencc_t2s():
@@ -113,11 +118,17 @@ def main():
                     d = json.loads(ln)
                 except Exception:
                     continue
-                zh = d.get("zh", "")
+                zh = sanitize_zh(d.get("zh", ""))
                 if zh in seed:
                     for m in d.get("mn") or []:
                         m = m.strip().lower()
-                        if CYR_RE.search(m) and not HAN_RE.search(m) and m not in seed[zh]["mn"]:
+                        if (
+                            CYR_RE.search(m)
+                            and not HAN_RE.search(m)
+                            and not LATIN_RE.search(m)
+                            and not CLASSIFIER_RE.search(m)
+                            and m not in seed[zh]["mn"]
+                        ):
                             seed[zh]["mn"].append(m)
                     if not seed[zh]["pos"] and d.get("pos"):
                         seed[zh]["pos"] = d["pos"]
@@ -133,11 +144,11 @@ def main():
                 except Exception:
                     continue
                 mn = (d.get("mn") or "").strip().lower()
-                if not CYR_RE.search(mn):
+                if not CYR_RE.search(mn) or LATIN_RE.search(mn):
                     continue
                 for z in d.get("zh") or []:
                     z = sanitize_zh(z.strip())
-                    if not z:
+                    if not z or LATIN_RE.search(z) or FORM_GLOSS_RE.search(z):
                         continue
                     zs = to_simp(z, t2s)
                     if zs in seed:
@@ -160,7 +171,13 @@ def main():
                 if len(parts) < 2:
                     continue
                 mn_w, zh_w = parts[0].strip().lower(), sanitize_zh(parts[1].strip())
-                if not zh_w or ":" in mn_w or not CYR_RE.search(mn_w):
+                if (
+                    not zh_w
+                    or ":" in mn_w
+                    or not CYR_RE.search(mn_w)
+                    or LATIN_RE.search(mn_w)
+                    or LATIN_RE.search(zh_w)
+                ):
                     continue
                 zs = to_simp(zh_w, t2s)
                 if zs in seed and mn_w not in seed[zs]["mn"] and len(seed[zs]["mn"]) < 4:

@@ -32,6 +32,30 @@ EX_PATH = os.path.join(DATA, "cache", "examples_mn.jsonl")
 CYR_WORD_RE = re.compile(r"^[а-яёөү]+$")
 CYR_TOK_RE = re.compile(r"[а-яёөү]{2,}")
 HAN_RE = re.compile(r"[\u4e00-\u9fff\u3400-\u4dbf]")
+LATIN_RUN_RE = re.compile(r"[A-Za-zʹʼ'\u00c0-\u024f]{2,}")
+PAREN_LATIN_RE = re.compile(r"[（(\[][^（）()\[\]]*[A-Za-zʹʼ'\u00c0-\u024f][^（）()\[\]]*[）)\]]")
+FORM_OF_RE = re.compile(
+    r"(?:的.{0,14}(?:主|属|與|与|位|宾|賓|从|從|造|工具|共同|联合|聯合|方位|单数|單數|复数|複數|命令|过去|過去|现在|現在|完成|未完成|条件|條件|否定|分词|分詞).{0,6}(?:格|形式|态|態)?|(?:单数|复数|單數|複數)形式|元音和[谐諧]形式|的[缩縮][写寫])"
+)
+
+
+def clean_zh_gloss(s):
+    s = sanitize_zh(s).strip()
+    if not s:
+        return ""
+    if FORM_OF_RE.search(s):
+        return ""
+    for _ in range(3):
+        ns = PAREN_LATIN_RE.sub("", s).strip()
+        if ns == s:
+            break
+        s = ns
+    s = re.sub(r"^[（()）\[\]\s：；,;]+|[（()）\[\]\s：；,;]+$", "", s)
+    if not s or not HAN_RE.search(s):
+        return ""
+    if LATIN_RUN_RE.search(s):
+        return ""
+    return s
 
 
 def load_opencc_s2t():
@@ -81,16 +105,21 @@ def main():
             sense = sense.strip().lower()
             if not sense:
                 continue
-            # index full sense if single/short phrase, plus head token
+            # index full sense if single/short phrase, plus head token (skipping inflected oblique nouns)
             keys = [sense] if re.match(r"^[а-яёөү ]+$", sense) else []
             first = sense.split()[0].strip(".,;!?()[]")
-            if CYR_WORD_RE.match(first) and first not in keys:
+            if (
+                CYR_WORD_RE.match(first)
+                and first not in keys
+                and not re.search(r"(ыг|ийг|ны|ийн|аас|оос|ээс|өөс|аар|оор|ээр|өөр)$", first)
+            ):
                 keys.append(first)
             for k in keys:
                 if len(mn2zh[k]) < 12 and not any(x[0] == simp for x in mn2zh[k]):
                     mn2zh[k].append([simp, trad, py, pos])
 
     # 2. Load mn2zh_gloss.jsonl
+    suppressed_forms = {"усыг", "морины"}
     if os.path.exists(MN2ZH_CACHE):
         with open(MN2ZH_CACHE, encoding="utf-8") as f:
             for ln in f:
@@ -103,9 +132,13 @@ def main():
                 w = (d.get("mn") or "").strip().lower()
                 if not CYR_WORD_RE.match(w):
                     continue
-                zh_list = [sanitize_zh(z) for z in (d.get("zh") or []) if HAN_RE.search(z)]
+                raw_zh = [z for z in (d.get("zh") or []) if HAN_RE.search(z)]
+                zh_list = [clean_zh_gloss(z) for z in raw_zh]
                 zh_list = [z for z in zh_list if z]
                 if not zh_list:
+                    # Wiktionary form-of / Latin-only inflected entries resolve cleanly via DeclQuery
+                    if raw_zh:
+                        suppressed_forms.add(w)
                     continue
                 mndetail[w] = {
                     "pos": d.get("pos", ""),
@@ -113,9 +146,13 @@ def main():
                     "zh_t": [to_trad(z, s2t) for z in zh_list[:5]],
                 }
 
+    # Purge inflected Wiktionary form-of pseudo-headwords from mn2zh too so DeclQuery resolves them to lemma
+    for sf in suppressed_forms:
+        mn2zh.pop(sf, None)
+
     # 3. Fill mndetail from inverted mn2zh where direct gloss wasn't cached yet
     for k, pairs in mn2zh.items():
-        if k not in mndetail and pairs:
+        if k not in mndetail and k not in suppressed_forms and pairs:
             zh_s = [p[0] for p in pairs[:4]]
             zh_t = [p[1] for p in pairs[:4]]
             mndetail[k] = {
@@ -196,7 +233,7 @@ def main():
         "declTables": decl_cnt,
         "indexedForms": idx_cnt,
         "examples": total_ex,
-        "version": "0.1.0",
+        "version": "0.1.1",
         "built": "2026-12-02",
     }
     os.makedirs(os.path.join(APP, "data"), exist_ok=True)

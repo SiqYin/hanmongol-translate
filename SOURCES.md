@@ -1,6 +1,6 @@
 # 數據來源與許可
 
-> 最後更新：2026-12-01　｜　本項目所有第三方數據均附明確許可
+> 最後更新：2026-12-02　｜　本項目所有第三方數據均附明確許可
 
 ## 1. 詞典數據
 
@@ -17,6 +17,8 @@
 |---|---|---|---|
 | 霞鶩文楷 LXGW WenKai | `app/fonts/wenkai.woff2` | SIL OFL 1.1 | 漢字與漢文標點 |
 | Gentium Plus | `app/fonts/gentium-regular.woff2` | SIL OFL 1.1 | 西里爾蒙文（完整覆蓋 `Ө ө Ү ү Ё ё`） |
+| MongolQagan Traditional | `app/fonts/mongol-trad.woff2` | SIL OFL 1.1 | 傳統蒙文 Unicode 連字字體（支援橫排混排與豎排轉寫） |
+| `@gege-mn/gege-converter` | `tools/build_mn_script.mjs` -> `app/mn_script.js` | MIT | 離線西里爾 ⇄ 傳統蒙文雙向轉寫與聯綴規範化 |
 
 ## 3. 設計資產與徽標
 

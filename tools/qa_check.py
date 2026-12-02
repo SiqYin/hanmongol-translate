@@ -140,6 +140,19 @@ def check_data(require_100k=True):
     else:
         bad(f"變格表或索引不足：{meta['declTables']} / {meta['indexedForms']}")
 
+    # 零拉丁蒙文轉寫檢驗
+    lat_re = re.compile(r"[A-Za-zʹʼ'\u00c0-\u024f]{2,}")
+    zm = json.loads(open(os.path.join(APP, "zhmn.js"), encoding="utf-8").read().split("=", 1)[1].rstrip(";\r\n"))
+    zm_lat = [e[1] for e in zm if re.search(r"[A-Za-z\u00c0-\u024f]", e[3])]
+    md = json.loads(open(os.path.join(APP, "mndetail.js"), encoding="utf-8").read().split("=", 1)[1].rstrip(";\r\n"))
+    m2z = json.loads(open(os.path.join(APP, "mn2zh.js"), encoding="utf-8").read().split("=", 1)[1].rstrip(";\r\n"))
+    md_lat = [k for k, v in md.items() if lat_re.search(" ".join(v.get("zh") or []))]
+    form_leak = [w for w in ("усыг", "морины") if w in md or w in m2z]
+    if not zm_lat and not md_lat and not form_leak:
+        ok("零拉丁蒙文紅線：zhmn.js / mndetail.js / mn2zh.js 0 拉丁殘留，變格偽詞頭已淨化")
+    else:
+        bad(f"拉丁蒙文或偽詞頭殘留：zhmn={zm_lat[:3]} mndetail={md_lat[:3]} forms={form_leak}")
+
     if require_100k:
         if meta["examples"] >= 100000:
             ok(f"漢蒙雙語例句數：{meta['examples']}（≥ 100,000）")

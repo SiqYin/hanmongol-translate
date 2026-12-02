@@ -4,14 +4,15 @@
 
 [简体汉文](README.md) · [繁體漢文](README.hant.md) · [English](README.en.md) · [Монгол (Кирилл)](README.mn.md) · [ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ](README.mn-trad.md)
 
-**漢文 ⇄ 西里爾蒙文雙向詞典** · 一本主要幫助漢人學習蒙古語，同時也方便蒙古人學習漢語的雙向辭典 · 網頁 / Windows / Android 三端離線可用
+**漢文 ⇄ 西里爾／傳統蒙文雙向詞典** · 一本主要幫助漢人學習蒙古語，同時也方便蒙古人學習漢語的雙向辭典 · 網頁 / Windows / Android 三端離線可用
 
-**[▶ 線上使用](https://siqyin.github.io/hanmongol-translate/)** · **[下載三端 (v0.1.0)](https://github.com/SiqYin/hanmongol-translate/releases/latest)**
+**[▶ 線上使用](https://siqyin.github.io/hanmongol-translate/)** · **[下載三端 (v0.1.1)](https://github.com/SiqYin/hanmongol-translate/releases/latest)**
 
 <p align="center">
-  <img src="docs/screenshot-dict.png" width="270" alt="漢→蒙查詞">
-  <img src="docs/screenshot-mn.png" width="270" alt="蒙文變格反查">
-  <img src="docs/screenshot-ai.png" width="270" alt="雙向翻譯">
+  <img src="docs/screenshot-dict.png" width="215" alt="漢→蒙雙文查詞">
+  <img src="docs/screenshot-mn.png" width="215" alt="蒙文變格反查">
+  <img src="docs/screenshot-tr.png" width="215" alt="豎排雙向轉寫">
+  <img src="docs/screenshot-ai.png" width="215" alt="雙向翻譯">
 </p>
 
 ---
@@ -44,8 +45,14 @@
 
 **雙向查詞**
 
-- 漢文 → 蒙語：同時相容簡體漢文、繁體漢文、漢文拼音輸入；展示詞頭、拼音、繁簡對照、詞性、西里爾蒙文釋義，以及「以某詞開頭／包含某詞」的同詞族詞條。
-- 蒙語 → 漢文：完整西里爾蒙文詞頭與反查索引，輸入原詞或任意格位／動詞變形即可直達漢語釋義與本詞詞條。
+- **漢文 → 蒙語**：同時相容簡體漢文、繁體漢文、漢文拼音輸入；展示詞頭、拼音、繁簡對照、詞性、雙文蒙語釋義，以及「以某詞開頭／包含某詞」的同詞族詞條。
+- **蒙語 → 漢文**：支援西里爾蒙文與傳統蒙文直接檢索，輸入原詞或任意格位／動詞變形即可直達漢語釋義與本詞詞條。
+- **雙文切換與異體對照**：頂端三段滑動開關可隨時切換「西里爾蒙文 / 雙文 / 傳統蒙文」；除「轉寫」框採用豎排傳統蒙文外，全介面傳統蒙文皆採用橫排混排；點選或查詢任一蒙文詞時，即使處於單文模式，該詞旁也會自動標註另一種蒙文作為對照。
+
+**西里爾蒙文 ⇄ 傳統蒙文雙向轉寫（v0.1.1 新增）**
+
+- 在頂欄「查詞」「翻譯」右側新增第 3 個分頁「**轉寫**」，支援「西里爾蒙文 → 傳統蒙文」與「傳統蒙文 → 西里爾蒙文」。
+- 傳統蒙文的輸入框與輸出框均按規範自上而下、從左到右**豎排顯示**；在單框內輸入原文點擊「輸出」，同框直接原地切換為目標文字輸出框。
 - 單字亦按常用義項給出地道蒙語對應，而非生硬拼湊。
 
 **蒙語變格與變位引擎**
@@ -56,7 +63,7 @@
 
 **103,449 條雙語例句與雙向詞庫**
 
-- 內置 **54,493** 條漢文→蒙文詞條、**65,201** 條蒙文→漢文詞條以及 **103,449** 條漢蒙雙語例句，漢文側與西里爾蒙文側均支援逐詞點擊：點擊漢文詞直接查詞，點擊蒙文詞自動剝離格位後綴查本詞並標出格位標籤。
+- 內置 **54,451** 條漢文→蒙文詞條、**64,414** 條蒙文→漢文詞條以及 **103,449** 條漢蒙雙語例句，全面淨化拉丁蒙文殘餘與變格偽詞條，漢文側與蒙文側均支援逐詞點擊：點擊漢文詞直接查詞，點擊蒙文詞自動剝離格位後綴查本詞並標註對照異體文字。
 
 **AI 雙向翻譯**
 
@@ -70,19 +77,19 @@
 - **四語介面**：简体汉文 / 繁體漢文 / Монгол / English。
 - Web、Windows、Android 共用同一套靜態架構，核心詞典與變格索引完全離線可用。
 
-## 版本路線說明（v0.1.0 與後續規劃）
+## 版本說明（v0.1.1）
 
-- **v0.1.0（目前版本）**：全面聚焦**漢文 ⇄ 西里爾蒙文**（`Кирилл монгол бичиг`）雙向互譯、變格釋義與例句檢索，不附帶拉丁蒙文轉寫。
-- **後續版本規劃**：將在維持現有功能的基礎上，逐步為全庫西里爾蒙文詞條與介面補充**傳統蒙文**（`ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ`）對照。
+- **v0.1.1（目前版本）**：新增頂端「西里爾蒙文 / 雙文 / 傳統蒙文」滑動切換開關、全庫傳統蒙文橫排雙文對照、查詞／點詞強制異體旁註對照、頂欄右側「轉寫」豎排就地雙向轉換分頁，並全面清除詞庫中的拉丁蒙文與變格偽詞頭。
+- **v0.1.0**：完成漢文 ⇄ 西里爾蒙文雙向詞典、5 萬+ 變格表、10 萬+ 雙語例句、Index-Translate 雙向翻譯與三端離線包。
 
 ## 下載與使用
 
 | 平台 | 入口 / 檔案 | 說明 |
 |---|---|---|
 | 網頁版 | [siqyin.github.io/hanmongol-translate](https://siqyin.github.io/hanmongol-translate/) | 瀏覽器免安裝開啟，首次造訪後支援離線快取 |
-| Windows | [HanMongolDict-0.1.0-setup.exe](https://github.com/SiqYin/hanmongol-translate/releases/download/v0.1.0/HanMongolDict-0.1.0-setup.exe) | Windows 安裝包（Electron 建置，未簽名前首次執行可在 SmartScreen 點「更多資訊 → 仍要執行」） |
-| Android | [HanMongolDict-0.1.0-android.apk](https://github.com/SiqYin/hanmongol-translate/releases/download/v0.1.0/HanMongolDict-0.1.0-android.apk) | 正式簽名安裝包（Android 6.0+） |
-| 靜態包 | [HanMongolDict-0.1.0-web.zip](https://github.com/SiqYin/hanmongol-translate/releases/download/v0.1.0/HanMongolDict-0.1.0-web.zip) | 純靜態 HTML/JS 資源包，可自行託管 |
+| Windows | [HanMongolDict-0.1.1-setup.exe](https://github.com/SiqYin/hanmongol-translate/releases/download/v0.1.1/HanMongolDict-0.1.1-setup.exe) | Windows 安裝包（Electron 建置，未簽名前首次執行可在 SmartScreen 點「更多資訊 → 仍要執行」） |
+| Android | [HanMongolDict-0.1.1-android.apk](https://github.com/SiqYin/hanmongol-translate/releases/download/v0.1.1/HanMongolDict-0.1.1-android.apk) | 正式簽名安裝包（Android 6.0+） |
+| 靜態包 | [HanMongolDict-0.1.1-web.zip](https://github.com/SiqYin/hanmongol-translate/releases/download/v0.1.1/HanMongolDict-0.1.1-web.zip) | 純靜態 HTML/JS 資源包，可自行託管 |
 
 ## 本地開發與建置
 

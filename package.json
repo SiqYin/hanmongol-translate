@@ -1,8 +1,8 @@
 {
   "name": "hanmongol-dict",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
-  "description": "漢蒙辭典 — 漢語 ⇄ 西里爾蒙文雙向詞典，支援蒙語變格查詢與變格釋義",
+  "description": "漢蒙辭典 — 漢語 ⇄ 西里爾／傳統蒙文雙向詞典，支援蒙語變格查詢與雙文轉寫",
   "main": "electron/main.js",
   "scripts": {
     "start": "electron .",

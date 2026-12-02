@@ -8,7 +8,7 @@
 (function () {
   "use strict";
 
-  var APP_VERSION = (window.LEX_META && window.LEX_META.version) || "0.1.0";
+  var APP_VERSION = (window.LEX_META && window.LEX_META.version) || "0.1.1";
   var REPO_API = "https://api.github.com/repos/SiqYin/hanmongol-translate/releases/latest";
   var REPO_RELEASE_URL = "https://github.com/SiqYin/hanmongol-translate/releases/latest";
 
@@ -82,7 +82,41 @@
   function sensesOf(e) { return (e[3] || "").split("；").filter(Boolean); }
 
   function hasCyrillic(s) { return /[\u0400-\u04FF]/.test(String(s || "")); }
+  function hasTradMn(s) { return /[\u1800-\u18AF]/.test(String(s || "")); }
   function hasHan(s) { return /[\u3400-\u4dbf\u4e00-\u9fff]/.test(String(s || "")); }
+
+  function scriptMode() {
+    return (window.MnScript && window.MnScript.getMode) ? window.MnScript.getMode() : "both";
+  }
+  function toTrad(s) {
+    return (window.MnScript && window.MnScript.cyrToTrad) ? window.MnScript.cyrToTrad(s) : String(s || "");
+  }
+  function toCyr(s) {
+    return (window.MnScript && window.MnScript.tradToCyr) ? window.MnScript.tradToCyr(s) : String(s || "");
+  }
+
+  function renderMnText(cyr, opts) {
+    var text = String(cyr == null ? "" : cyr);
+    var m = scriptMode();
+    if (m === "cyr") return '<span class="mn-cyr">' + esc(text) + "</span>";
+    var tr = toTrad(text);
+    if (m === "trad") return '<span class="mn-trad">' + esc(tr) + "</span>";
+    if (opts && opts.compact) {
+      return '<span class="mn-cyr">' + esc(text) + '</span> <span class="mn-dual-sep">/</span> <span class="mn-trad">' + esc(tr) + "</span>";
+    }
+    return '<span class="mn-dual"><span class="mn-cyr">' + esc(text) + '</span><span class="mn-trad">' + esc(tr) + "</span></span>";
+  }
+
+  function renderMnXref(cyr) {
+    var m = scriptMode();
+    if (m === "cyr") {
+      return '<span class="mn-xref"><span class="mn-xref-lbl">' + esc(t("ref_trad")) + '</span><span class="mn-trad">' + esc(toTrad(cyr)) + "</span></span>";
+    }
+    if (m === "trad") {
+      return '<span class="mn-xref"><span class="mn-xref-lbl">' + esc(t("ref_cyr")) + '</span><span class="mn-cyr">' + esc(cyr) + "</span></span>";
+    }
+    return "";
+  }
 
   // 逐詞可點渲染：漢文例句 & 西里爾蒙文例句
   var CJK_CHAR = /[\u3400-\u4dbf\u4e00-\u9fff]/;
@@ -120,12 +154,26 @@
     return out;
   }
 
-  function renderTokens(text, lang) {
-    var segs = lang === "zh" ? segZh(text) : segMn(text);
-    return segs.map(function (s) {
+  function renderTokens(text, lang, _forceSingleLine) {
+    if (lang === "zh") {
+      return segZh(text).map(function (s) {
+        if (!s.w) return esc(s.t);
+        return '<span class="tok" data-lang="zh" data-w="' + esc(s.t) + '">' + esc(s.t) + "</span>";
+      }).join("");
+    }
+    var m = scriptMode();
+    var segs = segMn(text);
+    var cyrHtml = segs.map(function (s) {
       if (!s.w) return esc(s.t);
-      return '<span class="tok" data-lang="' + lang + '" data-w="' + esc(s.t) + '">' + esc(s.t) + "</span>";
+      return '<span class="tok" data-lang="mn" data-w="' + esc(s.t) + '">' + esc(s.t) + "</span>";
     }).join("");
+    if (m === "cyr") return cyrHtml;
+    var tradHtml = segs.map(function (s) {
+      if (!s.w) return esc(s.t);
+      return '<span class="tok mn-trad" data-lang="mn" data-w="' + esc(s.t) + '">' + esc(toTrad(s.t)) + "</span>";
+    }).join("");
+    if (m === "trad") return '<span class="mn-trad">' + tradHtml + "</span>";
+    return '<span class="mn-dual"><span class="mn-cyr">' + cyrHtml + '</span><span class="mn-trad">' + tradHtml + "</span></span>";
   }
 
   // ---------- 搜尋邏輯 ----------
@@ -228,7 +276,7 @@
       var cg = window.MNMorph.caseGloss(gloss, tg, lang);
       rows += '<tr class="decl-row' + matched + '">' +
         '<td class="decl-tag">' + esc(tagLabel) + '</td>' +
-        '<td><span class="decl-form" data-mn="' + esc(fm) + '">' + esc(fm) + '</span></td>' +
+        '<td><span class="decl-form" data-mn="' + esc(fm) + '">' + renderMnText(fm, { compact: true }) + '</span></td>' +
         '<td class="decl-gloss">' + esc(cg) + '</td>' +
       '</tr>';
     }
@@ -272,7 +320,7 @@
       var cleanMn = mn.trim();
       var firstTok = cleanMn.split(/\s+/)[0].replace(/[.,;!?()]/g, "").toLowerCase();
       h += '<div class="sense"><span class="num">' + (n + 1) + '</span>' +
-        '<div class="body"><span class="mn-word" data-mn="' + esc(firstTok) + '">' + esc(cleanMn) + '</span>' +
+        '<div class="body"><span class="mn-word" data-mn="' + esc(firstTok) + '">' + renderMnText(cleanMn) + '</span>' +
         '<button type="button" class="decl-mini-btn" data-open-mn="' + esc(firstTok) + '">' + esc(t("decl_show")) + '</button>' +
         '</div></div>';
     });
@@ -307,12 +355,16 @@
 
     var h = '<div class="hero">';
     if (fromForm && highlightTag && window.MNMorph) {
+      var lemLabel = scriptMode() === "trad" ? toTrad(lem) : lem;
       h += '<div class="decl-banner">' + esc(t("decl_from_lemma", {
-        w: lem,
+        w: lemLabel,
         tag: window.MNMorph.tagName(highlightTag, lang)
       })) + '</div>';
     }
-    h += '<div class="hero-head"><div class="hz mn-big">' + esc(lem) + '</div><div class="hz-side">';
+    var headShow = scriptMode() === "both" ? renderMnText(lem) : (scriptMode() === "trad" ? '<span class="mn-trad">' + esc(toTrad(lem)) + '</span>' : esc(lem));
+    var xref = renderMnXref(lem);
+    h += '<div class="hero-head"><div class="hz mn-big">' + headShow + '</div><div class="hz-side">';
+    if (xref) h += xref;
     if (pos) h += '<span class="pos-tag">' + esc(pos) + '</span>';
     h += '</div></div>';
 
@@ -361,7 +413,7 @@
     var head = isHantUI() ? e[0] : e[1];
     return '<div class="card" data-idx="' + idx + '"><div class="row1">' +
       '<div class="hz-sm">' + esc(head) + '</div>' +
-      '<div class="word"><div class="mn-sub">' + esc(sensesOf(e).join("；")) + '</div>' +
+      '<div class="word"><div class="mn-sub">' + renderMnText(sensesOf(e).join("；"), { compact: true }) + '</div>' +
       (e[2] ? '<div class="py-sub">' + esc(e[2]) + '</div>' : '') + '</div>' +
     '</div></div>';
   }
@@ -369,7 +421,7 @@
   function renderMnRow(lem) {
     var gl = mnGlossText(lem, uiLang());
     return '<div class="card" data-mn-card="' + esc(lem) + '"><div class="row1">' +
-      '<div class="mn-sm">' + esc(lem) + '</div>' +
+      '<div class="mn-sm">' + renderMnText(lem, { compact: true }) + '</div>' +
       '<div class="word"><div class="zh-sub">' + esc(gl || "—") + '</div></div>' +
     '</div></div>';
   }
@@ -467,15 +519,16 @@
       return;
     }
 
-    if (hasCyrillic(q)) {
+    if (hasCyrillic(q) || hasTradMn(q)) {
       input.classList.remove("zh");
+      var cyrQ = hasTradMn(q) && !hasCyrillic(q) ? toCyr(q) : q;
       if (window.DeclQuery && !window.DeclQuery.ready()) {
         // 先立即顯示本地已載入結果，同時異步加載完整 decl.js + form_index.js 並重查
         window.DeclQuery.ensure(function () {
-          if (lastQuery === q) renderMnResults(q);
+          if (lastQuery === q) renderMnResults(cyrQ);
         });
       }
-      renderMnResults(q);
+      renderMnResults(cyrQ);
       return;
     }
 
@@ -541,7 +594,7 @@
           var gl = mnGlossText(lem, lang);
           var tgName = window.MNMorph ? window.MNMorph.tagName(tag, lang) : tag;
           html += '<div class="decl-hit-row" data-mn-card="' + esc(lem) + '">' +
-            '<div><span class="decl-hit-lemma">' + esc(lem) + '</span>' +
+            '<div><span class="decl-hit-lemma">' + renderMnText(lem, { compact: true }) + '</span>' +
             '<span class="decl-hit-gloss">' + esc(gl) + '</span></div>' +
             '<span class="decl-hit-tag">' + esc(tgName) + '</span></div>';
         });
@@ -571,21 +624,35 @@
   // ---------- Sheet 詳情彈窗 ----------
   var sheet = document.getElementById("sheet");
   var sheetBody = document.getElementById("sheet-body");
-  function openSheet(html) {
+  var lastSheet = null;
+  function openSheet(html, meta) {
+    if (meta !== undefined) lastSheet = meta;
     sheetBody.innerHTML = html;
     sheet.hidden = false;
     hydrateLazySlots();
   }
-  function closeSheet() { sheet.hidden = true; }
+  function closeSheet() {
+    sheet.hidden = true;
+    lastSheet = null;
+  }
   document.getElementById("close").addEventListener("click", closeSheet);
   sheet.addEventListener("click", function (ev) { if (ev.target === sheet) closeSheet(); });
 
+  function openZhDetailIdx(idx) {
+    openSheet(renderZhHero(idx), { type: "zh", idx: idx });
+  }
+
   function openMnDetail(lem, tag) {
+    lastSheet = { type: "mn", lem: lem, tag: tag || null };
     if (window.DeclQuery && !window.DeclQuery.ready()) {
-      openSheet('<div class="conj-loading">' + esc(t("decl_loading")) + '</div>');
-      window.DeclQuery.ensure(function () { openSheet(renderMnHero(lem, tag, !!tag)); });
+      openSheet('<div class="conj-loading">' + esc(t("decl_loading")) + '</div>', lastSheet);
+      window.DeclQuery.ensure(function () {
+        if (!sheet.hidden && lastSheet && lastSheet.type === "mn" && lastSheet.lem === lem) {
+          openSheet(renderMnHero(lem, tag, !!tag), lastSheet);
+        }
+      });
     } else {
-      openSheet(renderMnHero(lem, tag, !!tag));
+      openSheet(renderMnHero(lem, tag, !!tag), lastSheet);
     }
   }
 
@@ -618,22 +685,30 @@
         var showZ = isHantUI() ? e[0] : e[1];
         html += '<div class="pop-zh">' + esc(showZ) + '</div>' +
           (e[2] ? '<div class="pop-sub">' + esc(e[2]) + '</div>' : '') +
-          '<div class="pop-gloss"><span class="mn">' + esc(sensesOf(e).join("；")) + '</span></div>' +
+          '<div class="pop-gloss"><span class="mn">' + renderMnText(sensesOf(e).join("；"), { compact: true }) + '</span></div>' +
           '<div class="pop-actions"><button type="button" data-pop-zh="' + esc(e[1]) + '">' + esc(t("detail_more")) + '</button></div>';
       } else {
         html += '<div class="pop-zh">' + esc(word) + '</div><div class="pop-note">' + esc(t("pop_miss", { w: word })) + '</div>';
       }
     } else {
-      var low = String(word || "").toLowerCase().trim();
+      var cyrW = hasTradMn(word) ? toCyr(word) : String(word || "").trim();
+      var low = cyrW.toLowerCase();
       var lem = low, tag = null;
       if (!hasMnLemma(low)) {
         var hits = window.DeclQuery ? window.DeclQuery.lookup(low) : [];
         if (hits.length) { lem = hits[0][0]; tag = hits[0][1]; }
       }
       var gl = mnGlossText(lem, uiLang());
-      html += '<div class="pop-mn">' + esc(word) + '</div>';
+      var m = scriptMode();
+      var popWordHtml = m === "trad"
+        ? '<span class="mn-trad">' + esc(toTrad(cyrW)) + '</span> ' + renderMnXref(cyrW)
+        : (m === "cyr"
+          ? '<span class="mn-cyr">' + esc(cyrW) + '</span> ' + renderMnXref(cyrW)
+          : renderMnText(cyrW, { compact: true }));
+      html += '<div class="pop-mn">' + popWordHtml + '</div>';
       if (tag && window.MNMorph) {
-        html += '<div class="pop-sub">' + esc(t("pop_lemma_tag", { w: lem, tag: window.MNMorph.tagName(tag, uiLang()) })) + '</div>';
+        var lemDisp = m === "trad" ? toTrad(lem) : (m === "both" ? (lem + " / " + toTrad(lem)) : lem);
+        html += '<div class="pop-sub">' + esc(t("pop_lemma_tag", { w: lemDisp, tag: window.MNMorph.tagName(tag, uiLang()) })) + '</div>';
       }
       if (gl) {
         html += '<div class="pop-gloss"><span class="zh">' + esc(gl) + '</span></div>';
@@ -655,7 +730,7 @@
     if (pzh) {
       closePop();
       var zi = bySimp.get(pzh.getAttribute("data-pop-zh"));
-      if (zi != null) openSheet(renderZhHero(zi));
+      if (zi != null) openZhDetailIdx(zi);
       return;
     }
     var pmn = target.closest("[data-pop-mn]");
@@ -683,12 +758,12 @@
     if (zhWordEl && zhWordEl.getAttribute("data-zh") && !zhWordEl.id) {
       var zw = zhWordEl.getAttribute("data-zh");
       var zidx = bySimp.has(zw) ? bySimp.get(zw) : (byTrad.has(zw) ? byTrad.get(zw) : -1);
-      if (zidx > -1) openSheet(renderZhHero(zidx));
+      if (zidx > -1) openZhDetailIdx(zidx);
       return;
     }
     var card = target.closest(".card[data-idx]");
     if (card) {
-      openSheet(renderZhHero(parseInt(card.getAttribute("data-idx"), 10)));
+      openZhDetailIdx(parseInt(card.getAttribute("data-idx"), 10));
       return;
     }
     var mnCard = target.closest("[data-mn-card]");
@@ -823,7 +898,70 @@
       }).catch(function () {});
   }, 2000);
 
-  // ---------- 導出供 translate.js 共用 ----------
+  // ---------- 頂端三段式蒙文文字滑動開關 ----------
+  var scriptSwitch = document.getElementById("scriptSwitch");
+  function syncScriptSwitchUI(mode) {
+    var m = mode || scriptMode();
+    if (document.documentElement) document.documentElement.setAttribute("data-mn-script", m);
+    if (!scriptSwitch) return;
+    scriptSwitch.querySelectorAll("[data-script-mode]").forEach(function (b) {
+      var on = b.getAttribute("data-script-mode") === m;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", on ? "true" : "false");
+    });
+  }
+  function modeAtClientX(clientX) {
+    if (!scriptSwitch) return scriptMode();
+    var rect = scriptSwitch.getBoundingClientRect();
+    var ratio = rect.width > 0 ? (clientX - rect.left) / rect.width : 0.5;
+    if (ratio < 0.34) return "cyr";
+    if (ratio > 0.66) return "trad";
+    return "both";
+  }
+  if (scriptSwitch) {
+    var sliding = false, dragStartX = 0, didSlide = false;
+    scriptSwitch.querySelectorAll("[data-script-mode]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (didSlide) { didSlide = false; return; }
+        var m = btn.getAttribute("data-script-mode");
+        if (window.MnScript) window.MnScript.setMode(m);
+      });
+    });
+    scriptSwitch.addEventListener("pointerdown", function (ev) {
+      sliding = true;
+      didSlide = false;
+      dragStartX = ev.clientX;
+    });
+    window.addEventListener("pointermove", function (ev) {
+      if (!sliding) return;
+      if (Math.abs(ev.clientX - dragStartX) >= 12) {
+        didSlide = true;
+        var next = modeAtClientX(ev.clientX);
+        if (window.MnScript && window.MnScript.getMode() !== next) {
+          window.MnScript.setMode(next);
+        }
+      }
+    });
+    window.addEventListener("pointerup", function () {
+      sliding = false;
+      setTimeout(function () { didSlide = false; }, 0);
+    });
+    window.addEventListener("pointercancel", function () { sliding = false; didSlide = false; });
+  }
+  syncScriptSwitchUI();
+  if (window.MnScript && window.MnScript.onChange) {
+    window.MnScript.onChange(function (m) {
+      syncScriptSwitchUI(m);
+      closePop();
+      runSearch(input.value);
+      if (!sheet.hidden && lastSheet) {
+        if (lastSheet.type === "zh") openZhDetailIdx(lastSheet.idx);
+        else if (lastSheet.type === "mn") openMnDetail(lastSheet.lem, lastSheet.tag);
+      }
+    });
+  }
+
+  // ---------- 導出供 translate.js / translit.js 共用 ----------
   window.HV = {
     bySimp: bySimp,
     byTrad: byTrad,
@@ -834,11 +972,17 @@
     mnGlossText: mnGlossText,
     segZh: segZh,
     segMn: segMn,
+    scriptMode: scriptMode,
+    toTrad: toTrad,
+    toCyr: toCyr,
+    renderMnText: renderMnText,
+    renderMnXref: renderMnXref,
+    renderTokens: renderTokens,
     showWordPop: showWordPop,
     openMnDetail: openMnDetail,
     openZhDetail: function (w) {
       var i = bySimp.has(w) ? bySimp.get(w) : (byTrad.has(w) ? byTrad.get(w) : -1);
-      if (i > -1) openSheet(renderZhHero(i));
+      if (i > -1) openZhDetailIdx(i);
     }
   };
 

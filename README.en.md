@@ -4,14 +4,15 @@
 
 [简体汉文](README.md) · [繁體漢文](README.hant.md) · [English](README.en.md) · [Монгол (Кирилл)](README.mn.md) · [ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ](README.mn-trad.md)
 
-**Bidirectional Han ⇄ Cyrillic Mongolian Dictionary** — Designed primarily to help Han learners master Mongolian, while equally convenient for Mongolian speakers learning the Han language · Offline-first across Web, Windows, and Android.
+**Bidirectional Han ⇄ Cyrillic & Traditional Mongolian Dictionary** — Designed primarily to help Han learners master Mongolian, while equally convenient for Mongolian speakers learning the Han language · Offline-first across Web, Windows, and Android.
 
-**[▶ Open Web App](https://siqyin.github.io/hanmongol-translate/)** · **[Download All Platforms (v0.1.0)](https://github.com/SiqYin/hanmongol-translate/releases/latest)**
+**[▶ Open Web App](https://siqyin.github.io/hanmongol-translate/)** · **[Download All Platforms (v0.1.1)](https://github.com/SiqYin/hanmongol-translate/releases/latest)**
 
 <p align="center">
-  <img src="docs/screenshot-dict.png" width="270" alt="Han to Mongolian Lookup">
-  <img src="docs/screenshot-mn.png" width="270" alt="Mongolian Declension Reverse Lookup">
-  <img src="docs/screenshot-ai.png" width="270" alt="Bidirectional Translation">
+  <img src="docs/screenshot-dict.png" width="215" alt="Han to Dual-Script Mongolian Lookup">
+  <img src="docs/screenshot-mn.png" width="215" alt="Mongolian Declension Reverse Lookup">
+  <img src="docs/screenshot-tr.png" width="215" alt="Vertical Bidirectional Transliteration">
+  <img src="docs/screenshot-ai.png" width="215" alt="Bidirectional Translation">
 </p>
 
 ---
@@ -44,8 +45,14 @@ Reverse lookup:  усыг / морины / гэртээ / явсан
 
 **Bidirectional Dictionary**
 
-- **Han → Mongolian**: Supports Simplified Han, Traditional Han, and Pinyin queries; shows headword, pinyin, Han variant pair, POS, Cyrillic Mongolian meanings, and related word families.
-- **Mongolian → Han**: Look up base lemmas or any inflected form directly in Cyrillic Mongolian to retrieve authentic Han translations and click back to Han entries.
+- **Han → Mongolian**: Supports Simplified Han, Traditional Han, and Pinyin queries; shows headword, pinyin, Han variant pair, POS, dual-script Mongolian meanings, and related word families.
+- **Mongolian → Han**: Look up base lemmas or inflected forms in either Cyrillic or Traditional Mongolian directly to retrieve authentic Han translations and click back to Han entries.
+- **Top 3-Way Script Slider & Cross-Script Reference**: Slide between **Cyrillic / Dual / Traditional** at the top of the app; Traditional Mongolian flows horizontally everywhere outside the Translit tab, and looking up or tapping any word in single-script mode automatically shows its alternate script right beside the headword.
+
+**Cyrillic ⇄ Traditional Mongolian Transliteration (New in v0.1.1)**
+
+- Dedicated **Translit** tab to the right of **Translate**, supporting `Cyrillic → Traditional` and `Traditional → Cyrillic`.
+- Both Traditional Mongolian input and output boxes render vertically top-to-bottom, left-to-right (`vertical-lr`), transforming the single input box directly in-place into the target output box.
 
 **Mongolian Declension & Conjugation Engine**
 
@@ -55,7 +62,7 @@ Reverse lookup:  усыг / морины / гэртээ / явсан
 
 **103,449 Bilingual Examples & Bidirectional Lexicon**
 
-- Includes **54,493** Han→Mongolian entries, **65,201** Mongolian→Han entries, and **103,449** bilingual example sentences with word-by-word interactive popups on both the Han and Mongolian sides (automatically resolving inflected Mongolian tokens in context).
+- Includes **54,451** Han→Mongolian entries, **64,414** Mongolian→Han entries, and **103,449** bilingual example sentences with zero Latin Mongolian romanization or pseudo-inflected headwords, featuring word-by-word interactive popups on both sides.
 
 **Bidirectional AI Translation**
 
@@ -68,19 +75,19 @@ Reverse lookup:  усыг / морины / гэртээ / явсан
 - **4-Language UI**: `简体汉文` / `繁體漢文` / `Монгол` / `English`.
 - Shared offline-first architecture across Web, Windows Electron, and Android WebView.
 
-## Versioning Roadmap (v0.1.0 & Future Plans)
+## Changelog (v0.1.1)
 
-- **v0.1.0 (Current)**: Focuses cleanly on **Han ⇄ Cyrillic Mongolian** (`Кирилл монгол бичиг`) bidirectional lookup, declension glosses, and examples, with no Latin Mongolian transliteration.
-- **Planned Future Update**: Traditional Mongolian vertical script (`ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ`) correspondences and UI support will be added on top of the Cyrillic lexicon in a future release.
+- **v0.1.1 (Current)**: Added top 3-position script slider (`Cyrillic / Dual / Traditional`), full horizontal Traditional Mongolian dual-script support across entries/declensions/examples, mandatory alternate-script reference on word lookup/popup, in-place vertical `Translit` tab, and complete elimination of Latin Mongolian transliteration & pseudo-inflected headwords.
+- **v0.1.0**: Initial release with Han ⇄ Cyrillic Mongolian lookup, 50,302 declension tables, 103,449 bilingual examples, Index-Translate AI tab, and Web/Windows/Android builds.
 
 ## Downloads
 
 | Platform | Link / Artifact | Notes |
 |---|---|---|
 | Web | [siqyin.github.io/hanmongol-translate](https://siqyin.github.io/hanmongol-translate/) | Zero-install browser edition with offline support |
-| Windows | [HanMongolDict-0.1.0-setup.exe](https://github.com/SiqYin/hanmongol-translate/releases/download/v0.1.0/HanMongolDict-0.1.0-setup.exe) | NSIS installer (if unsigned, click *More info → Run anyway* on SmartScreen) |
-| Android | [HanMongolDict-0.1.0-android.apk](https://github.com/SiqYin/hanmongol-translate/releases/download/v0.1.0/HanMongolDict-0.1.0-android.apk) | Signed release APK (Android 6.0+) |
-| Static Bundle | [HanMongolDict-0.1.0-web.zip](https://github.com/SiqYin/hanmongol-translate/releases/download/v0.1.0/HanMongolDict-0.1.0-web.zip) | Standalone static HTML/JS archive |
+| Windows | [HanMongolDict-0.1.1-setup.exe](https://github.com/SiqYin/hanmongol-translate/releases/download/v0.1.1/HanMongolDict-0.1.1-setup.exe) | NSIS installer (if unsigned, click *More info → Run anyway* on SmartScreen) |
+| Android | [HanMongolDict-0.1.1-android.apk](https://github.com/SiqYin/hanmongol-translate/releases/download/v0.1.1/HanMongolDict-0.1.1-android.apk) | Signed release APK (Android 6.0+) |
+| Static Bundle | [HanMongolDict-0.1.1-web.zip](https://github.com/SiqYin/hanmongol-translate/releases/download/v0.1.1/HanMongolDict-0.1.1-web.zip) | Standalone static HTML/JS archive |
 
 ## Local Development
 

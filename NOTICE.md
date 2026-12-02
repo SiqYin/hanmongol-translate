@@ -32,4 +32,6 @@
 - **Electron** — MIT License
 - **霞鶩文楷 LXGW WenKai** — SIL Open Font License 1.1
 - **Gentium Plus** — SIL Open Font License 1.1
+- **MongolQagan Traditional** — 傳統蒙文 Unicode 連字字體（`app/fonts/mongol-trad.woff2`）
+- **@gege-mn/gege-converter** — MIT License（打包為 `app/mn_script.js` 供雙文顯示與轉寫分頁離線運行）
 - **Wikimedia Commons `File:Mongol_Uls_Folded_Script.svg`** — CC BY 4.0（擷取豎排蒙文疊篆 `ᠮᠣᠩᠭᠣᠯ` 路徑用於項目徽標）

@@ -23,6 +23,15 @@
                  U+0400-04FF, U+2000-206F, U+20A0-20CF, U+2100-214F;
 }
 
+@font-face {
+  font-family: "Mongol Trad";
+  src: url("fonts/mongol-trad.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+1800-18AF, U+202F;
+}
+
 :root {
   /* 漢文：朱紅 */
   --zh-900: #7a1f1f;
@@ -63,7 +72,8 @@
   --shadow-lg: 0 8px 24px rgba(15, 59, 92, .12), 0 2px 6px rgba(15, 59, 92, .06);
 
   --zh-font: "LXGW WenKai", "PingFang SC", "Microsoft YaHei", serif;
-  --mn-font: "Gentium Plus", "Noto Serif", Georgia, "Segoe UI", serif;
+  --mn-font: "Gentium Plus", "Mongol Trad", "Noto Serif", Georgia, "Segoe UI", serif;
+  --mn-trad-font: "Mongol Trad", "Mongolian Baiti", "Noto Sans Mongolian", serif;
   --ui-font: "LXGW WenKai", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
 }
 
@@ -127,6 +137,59 @@ body { min-height: 100vh; }
   border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
   padding: 10px 14px 12px;
 }
+
+/* ---------------- 頂端三段式蒙文文字滑動開關 ---------------- */
+.script-switch-row {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+.script-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(360px, 100%);
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--bg-3);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 2px rgba(15, 59, 92, .06);
+  touch-action: pan-y;
+  user-select: none;
+}
+.switch-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 3);
+  border-radius: 999px;
+  background: var(--mn);
+  box-shadow: var(--shadow);
+  transition: transform .22s cubic-bezier(.22, .8, .28, 1);
+  pointer-events: none;
+}
+html[data-mn-script="cyr"] .switch-thumb { transform: translateX(0%); }
+html[data-mn-script="both"] .switch-thumb { transform: translateX(100%); }
+html[data-mn-script="trad"] .switch-thumb { transform: translateX(200%); }
+.switch-opt {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  color: var(--fg-2);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 6px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color .18s;
+}
+.switch-opt.on { color: #fff; font-weight: 600; }
 
 .brandrow {
   display: flex;
@@ -453,6 +516,109 @@ main { padding: 14px; max-width: 760px; margin: 0 auto; }
 .linky { border: 0; background: transparent; color: var(--zh-2); font-family: inherit; font-size: 12.5px; cursor: pointer; padding: 2px 4px; }
 .linky:hover { text-decoration: underline; }
 
+/* ---------------- 傳統蒙文橫排與雙文對照樣式 ---------------- */
+.mn-trad {
+  font-family: var(--mn-trad-font);
+  writing-mode: horizontal-tb;
+  unicode-bidi: isolate;
+  font-size: 1.15em;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+.mn-cyr { font-family: var(--mn-font); }
+.mn-dual { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; max-width: 100%; }
+.mn-dual-sep { color: var(--muted); font-weight: 400; font-size: 0.85em; }
+.mn-xref {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--mn-soft);
+  border: 1px solid var(--mn-line);
+  color: var(--mn-900);
+  font-size: 0.82em;
+  vertical-align: middle;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.mn-xref-lbl { font-size: 11px; color: var(--muted); font-family: var(--ui-font); font-weight: 400; }
+.ex .mn .mn-dual, .ex-mn .mn-dual, .mn-sub .mn-dual, .tokline .mn-dual { display: block; }
+.ex .mn .mn-trad, .ex-mn .mn-trad { font-size: 1.12em; line-height: 1.75; color: var(--fg-2); }
+.ex .mn .mn-dual > .mn-trad, .ex-mn .mn-dual > .mn-trad { display: block; margin-top: 3px; font-size: 1.1em; color: var(--fg-2); }
+.ex-mn .mn-trad .tok { display: inline; }
+.sense .mn-word .mn-trad { font-size: 1.16em; }
+.hero .mn-big .mn-trad { font-size: 0.98em; line-height: 1.35; }
+.tokline .tok .mn-trad { font-size: 1.14em; }
+.tokline .tok-pair { display: inline-flex; flex-direction: column; align-items: flex-start; margin: 2px 6px 2px 0; padding: 1px 4px; vertical-align: top; }
+.tokline .tok-pair .mn-trad { font-size: 0.92em; color: var(--fg-2); line-height: 1.35; }
+
+/* ---------------- 轉寫頁（傳統蒙文輸入／輸出固定豎排） ---------------- */
+.tr-box {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  box-shadow: var(--shadow);
+}
+.tr-stage[hidden] { display: none; }
+.tr-box textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--fg);
+  padding: 12px;
+  font-family: var(--mn-font);
+  font-size: 16px;
+  line-height: 1.7;
+  resize: vertical;
+  outline: none;
+  min-height: 132px;
+}
+.tr-box textarea:focus { border-color: var(--mn-2); }
+.tr-box textarea.tr-vert {
+  writing-mode: vertical-lr;
+  text-orientation: sideways;
+  font-family: var(--mn-trad-font);
+  font-size: 22px;
+  line-height: 1.9;
+  min-height: 240px;
+  height: 260px;
+  max-height: 360px;
+  resize: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.tr-out {
+  width: 100%;
+  border: 1px solid var(--mn-line);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--mn-soft) 45%, var(--bg));
+  color: var(--mn-900);
+  padding: 14px;
+  font-family: var(--mn-font);
+  font-size: 17px;
+  line-height: 1.8;
+  min-height: 132px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  outline: none;
+}
+.tr-out.tr-vert {
+  writing-mode: vertical-lr;
+  text-orientation: sideways;
+  font-family: var(--mn-trad-font);
+  font-size: 23px;
+  line-height: 1.95;
+  min-height: 240px;
+  max-height: 360px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  word-break: normal;
+}
+.tr-out-bar { margin-top: 12px; }
+
 .ai-out {
   margin-top: 14px; background: var(--bg-2); border: 1px solid var(--line);
   border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow);
@@ -583,6 +749,9 @@ main { padding: 14px; max-width: 760px; margin: 0 auto; }
   .sense .mn-word { font-size: 16.5px; }
   .brand h1 { font-size: 15.5px; }
   .brand .sub { display: none; }
+  .tabs .tab { padding: 5px 10px; font-size: 12.5px; }
+  .switch-opt { font-size: 11.5px; padding: 5px 4px; }
+  .tr-box textarea.tr-vert, .tr-out.tr-vert { min-height: 210px; height: 220px; font-size: 20px; }
   .sheet-card { max-height: 90vh; padding: 16px; }
   .decl-table { font-size: 12px; }
   .decl-table th, .decl-table td { padding: 6px 7px; }

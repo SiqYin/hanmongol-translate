@@ -23,12 +23,20 @@
 </head>
 <body>
 <header class="top">
+  <div class="script-switch-row">
+    <div id="scriptSwitch" class="script-switch" role="radiogroup" data-i18n-aria="script_switch_aria" aria-label="蒙文文字切换">
+      <span class="switch-thumb" aria-hidden="true"></span>
+      <button type="button" class="switch-opt" role="radio" aria-checked="false" data-script-mode="cyr" data-i18n="script_cyr">西里尔蒙文</button>
+      <button type="button" class="switch-opt on" role="radio" aria-checked="true" data-script-mode="both" data-i18n="script_both">双文</button>
+      <button type="button" class="switch-opt" role="radio" aria-checked="false" data-script-mode="trad" data-i18n="script_trad">传统蒙文</button>
+    </div>
+  </div>
   <div class="brandrow">
     <div class="brand">
       <img class="logo" src="assets/logo.svg" alt="" width="38" height="38">
       <div class="brandtext">
         <h1 data-i18n="app_name">汉蒙辞典</h1>
-        <p class="sub" data-i18n="app_sub">汉语 · 西里尔蒙文 · 变格查询</p>
+        <p class="sub" data-i18n="app_sub">汉语 · 西里尔／传统蒙文 · 变格查询</p>
       </div>
     </div>
     <div class="topright">
@@ -48,8 +56,9 @@
       </button>
       <button id="langBtn" class="langsel" type="button" data-i18n-aria="lang_label" aria-label="界面语言">简体汉文</button>
       <nav class="tabs" id="tabs" role="tablist">
-        <button class="tab on" data-view="dict" role="tab" data-i18n="nav_dict">查词</button>
-        <button class="tab" data-view="ai" role="tab" data-i18n="nav_ai">翻译</button>
+        <button class="tab on" data-view="dict" role="tab" aria-selected="true" data-i18n="nav_dict">查词</button>
+        <button class="tab" data-view="ai" role="tab" aria-selected="false" data-i18n="nav_ai">翻译</button>
+        <button class="tab" data-view="tr" role="tab" aria-selected="false" data-i18n="nav_tr">转写</button>
       </nav>
     </div>
   </div>
@@ -75,6 +84,15 @@
       <div class="seg sm" id="scriptSeg" hidden>
         <button class="on" data-script="hans" data-i18n="ai_script_hans">简体</button>
         <button data-script="hant" data-i18n="ai_script_hant">繁体</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="trBar" hidden>
+    <div class="segrow">
+      <div class="seg" id="trDirSeg">
+        <button class="on" data-tr-dir="cyr2trad" data-i18n="tr_dir_c2t">西里尔蒙文 → 传统蒙文</button>
+        <button data-tr-dir="trad2cyr" data-i18n="tr_dir_t2c">传统蒙文 → 西里尔蒙文</button>
       </div>
     </div>
   </div>
@@ -142,6 +160,34 @@
       </div>
     </details>
   </section>
+
+  <section id="trView" hidden>
+    <div id="trBox" class="tr-box" data-state="input" data-dir="cyr2trad">
+      <div id="trInWrap" class="tr-stage">
+        <textarea id="trIn" rows="5" spellcheck="false" data-i18n-ph="tr_ph_c2t" placeholder="输入西里尔蒙文…"></textarea>
+        <div class="ai-bar">
+          <span class="cnt" id="trCount">0</span>
+          <button type="button" class="linky" id="trSample" data-i18n="tr_sample">示例</button>
+          <span class="spacer"></span>
+          <button type="button" class="ghost" id="trClear" data-i18n="tr_clear" hidden>清空</button>
+          <button type="button" class="primary" id="trGo" data-i18n="tr_go">输出</button>
+        </div>
+      </div>
+      <div id="trOutWrap" class="tr-stage" hidden>
+        <div class="out-head">
+          <span class="out-label" id="trOutLabel" data-i18n="tr_out_trad">传统蒙文输出（竖排）</span>
+        </div>
+        <div id="trOut" class="tr-out" tabindex="0"></div>
+        <div class="ai-bar tr-out-bar">
+          <button type="button" class="ghost" id="trEdit" data-i18n="tr_edit">返回输入</button>
+          <button type="button" class="ghost" id="trCopy" data-i18n="tr_copy">复制</button>
+          <span class="spacer"></span>
+          <button type="button" class="primary" id="trSwap" data-i18n="tr_swap">反向转写</button>
+        </div>
+      </div>
+    </div>
+    <p class="tip" data-i18n="tr_tip"></p>
+  </section>
 </main>
 
 <div id="sheet" class="sheet" hidden>
@@ -195,6 +241,7 @@
 
 <script src="i18n.js"></script>
 <script src="data/meta.js"></script>
+<script src="mn_script.js"></script>
 <script src="mn_morph.js"></script>
 <script src="decl_query.js"></script>
 <script src="zhmn.js"></script>
@@ -202,5 +249,6 @@
 <script src="mndetail.js"></script>
 <script src="app.js"></script>
 <script src="translate.js"></script>
+<script src="translit.js"></script>
 </body>
 </html>

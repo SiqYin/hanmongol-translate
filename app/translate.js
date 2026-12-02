@@ -35,12 +35,12 @@
     try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); } catch (e) {}
   }
 
-  var st = { view: "dict", dir: "zh2mn", script: "hans", busy: false, out: "" };
+  var st = { view: "dict", dir: "zh2mn", script: "hans", busy: false, out: "", meta: "", offline: false };
   try {
     var v0 = localStorage.getItem("hanmn.view");
     var d0 = localStorage.getItem("hanmn.ai.dir");
     var s0 = localStorage.getItem("hanmn.ai.script");
-    if (v0 === "dict" || v0 === "ai") st.view = v0;
+    if (v0 === "dict" || v0 === "ai" || v0 === "tr") st.view = v0;
     if (d0 === "zh2mn" || d0 === "mn2zh") st.dir = d0;
     if (s0 === "hans" || s0 === "hant") st.script = s0;
   } catch (e) {}
@@ -54,17 +54,31 @@
   }
 
   function setView(v) {
+    if (v !== "dict" && v !== "ai" && v !== "tr") v = "dict";
     st.view = v;
     saveState();
     document.querySelectorAll("#tabs .tab").forEach(function (b) {
-      b.classList.toggle("on", b.getAttribute("data-view") === v);
+      var on = b.getAttribute("data-view") === v;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
     });
     $("dictBar").hidden = v !== "dict";
     $("dictView").hidden = v !== "dict";
     $("aiBar").hidden = v !== "ai";
     $("aiView").hidden = v !== "ai";
+    var trBar = $("trBar"), trView = $("trView");
+    if (trBar) trBar.hidden = v !== "tr";
+    if (trView) trView.hidden = v !== "tr";
     if (v === "ai" && window.DeclQuery && !window.DeclQuery.ready()) {
       window.DeclQuery.ensure(function () {});
+    }
+    var cntEl = $("count");
+    if (cntEl) {
+      var meta = window.LEX_META || {};
+      var totalN = (meta.entries || 0) + (meta.mnEntries || 0);
+      if (v === "tr") cntEl.textContent = t("foot_tr");
+      else if (v === "ai" && totalN) cntEl.textContent = t("foot_ai", { n: totalN.toLocaleString() });
+      else if (v === "dict" && (!($("q") && $("q").value.trim())) && totalN) cntEl.textContent = t("foot_count", { n: totalN.toLocaleString() });
     }
   }
 
@@ -89,6 +103,7 @@
 
   function renderTokensHTML(text, lang) {
     var hv = HV();
+    if (hv.renderTokens) return hv.renderTokens(text, lang);
     var segs = lang === "zh"
       ? (hv.segZh ? hv.segZh(text) : [{ t: text, w: false }])
       : (hv.segMn ? hv.segMn(text) : [{ t: text, w: false }]);
@@ -132,6 +147,8 @@
 
   function showOut(text, meta, isOffline) {
     st.out = text;
+    st.meta = meta || "";
+    st.offline = !!isOffline;
     $("err").hidden = true;
     $("out").hidden = false;
     var targetLang = st.dir === "zh2mn" ? "mn" : "zh";
@@ -142,6 +159,13 @@
     var tokEl = $("tokens");
     tokEl.className = "tokline " + targetLang;
     tokEl.innerHTML = renderTokensHTML(text, targetLang);
+  }
+
+  function normMnInput(s) {
+    if (window.MnScript && window.MnScript.hasTrad && window.MnScript.hasTrad(s)) {
+      return window.MnScript.tradToCyr(s);
+    }
+    return s;
   }
 
   function offlineLookup(srcText) {
@@ -158,7 +182,8 @@
         return s.t;
       }).join(" ");
     }
-    var msegs = hv.segMn ? hv.segMn(srcText) : [{ t: srcText, w: true }];
+    var cyrSrc = normMnInput(srcText);
+    var msegs = hv.segMn ? hv.segMn(cyrSrc) : [{ t: cyrSrc, w: true }];
     return msegs.map(function (s) {
       if (!s.w) return s.t;
       var low = s.t.toLowerCase();
@@ -175,6 +200,7 @@
   function translate() {
     var text = $("src").value.trim();
     if (!text || st.busy) return;
+    var reqText = st.dir === "mn2zh" ? normMnInput(text) : text;
     st.busy = true;
     $("go").disabled = true;
     $("go").textContent = t("ai_busy");
@@ -194,7 +220,7 @@
       signal: ctrl ? ctrl.signal : undefined,
       body: JSON.stringify({
         model: cfg.model,
-        messages: [{ role: "user", content: buildPrompt(text) }],
+        messages: [{ role: "user", content: buildPrompt(reqText) }],
         temperature: 0.1,
         max_tokens: 1500,
         stream: false,
@@ -255,14 +281,23 @@
     $("src").focus();
   });
   $("sample").addEventListener("click", function () {
-    $("src").value = st.dir === "zh2mn"
-      ? "今天天气很好，我打算去图书馆看书。"
-      : "Өнөөдөр цаг агаар сайхан байна, би номын санд очиж ном уншина.";
+    if (st.dir === "zh2mn") {
+      $("src").value = "今天天气很好，我打算去图书馆看书。";
+    } else {
+      var s = "Өнөөдөр цаг агаар сайхан байна, би номын санд очиж ном уншина.";
+      $("src").value = (window.MnScript && window.MnScript.getMode() === "trad") ? window.MnScript.cyrToTrad(s) : s;
+    }
     updateCount();
   });
   $("copy").addEventListener("click", function () {
     if (!st.out || !navigator.clipboard) return;
-    navigator.clipboard.writeText(st.out).then(function () {
+    var clip = st.out;
+    if (st.dir === "zh2mn" && window.MnScript) {
+      var m = window.MnScript.getMode();
+      if (m === "trad") clip = window.MnScript.cyrToTrad(st.out);
+      else if (m === "both") clip = st.out + "\n" + window.MnScript.cyrToTrad(st.out);
+    }
+    navigator.clipboard.writeText(clip).then(function () {
       var b = $("copy");
       b.textContent = t("ai_copied");
       setTimeout(function () { b.textContent = t("ai_copy"); }, 1200);
@@ -317,7 +352,17 @@
   });
 
   if (window.I18N) {
-    window.I18N.onChange(function () { syncDirUI(); renderAiHist(); });
+    window.I18N.onChange(function () {
+      syncDirUI();
+      renderAiHist();
+      if (st.view === "tr" && $("count")) $("count").textContent = t("foot_tr");
+      if (!$("out").hidden && st.out) showOut(st.out, st.meta, st.offline);
+    });
+  }
+  if (window.MnScript && window.MnScript.onChange) {
+    window.MnScript.onChange(function () {
+      if (!$("out").hidden && st.out && st.dir === "zh2mn") showOut(st.out, st.meta, st.offline);
+    });
   }
 
   syncCfgInputs();
